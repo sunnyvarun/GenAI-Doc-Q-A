@@ -1,5 +1,6 @@
 from fastapi import APIRouter, UploadFile, File
 import os
+from app.services.pdf_reader import extract_text_from_pdf
 
 router = APIRouter()
 
@@ -9,6 +10,13 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 @router.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
     file_path = f"{UPLOAD_DIR}/{file.filename}"
+
     with open(file_path, "wb") as f:
         f.write(await file.read())
-    return {"filename": file.filename}
+
+    extracted_text = extract_text_from_pdf(file_path)
+
+    return {
+        "filename": file.filename,
+        "text_preview": extracted_text[:500]
+    }
